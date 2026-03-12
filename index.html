@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>龙裔：觉醒</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            font-family: 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255,215,0,0.5);
+            margin-bottom: 20px;
+        }
+        
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .hp { color: #ff6b6b; }
+        .mp { color: #4ecdc4; }
+        .dragon { color: #ff4757; }
+        
+        .dragon-bar {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .dragon-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4757, #ff6b6b);
+            transition: width 0.3s;
+        }
+        
+        .dragon-fill.warning {
+            background: linear-gradient(90deg, #ff0000, #ff4757);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .story-box {
+            background: rgba(0,0,0,0.4);
+            border-left: 4px solid #ffd700;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+            min-height: 150px;
+            line-height: 1.8;
+        }
+        
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .skill-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .item-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .attack-btn {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+        
+        .boss-info {
+            background: rgba(255,0,0,0.1);
+            border: 1px solid #ff4757;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .boss-hp-bar {
+            width: 100%;
+            height: 25px;
+            background: #333;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .boss-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff4757, #ff6b6b);
+            transition: width 0.3s;
+        }
+        
+        .log {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .damage { color: #ff6b6b; }
+        .heal { color: #4ecdc4; }
+        .special { color: #ffd700; }
+        
+        .game-over {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .game-over h2 {
+            color: #ff4757;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .hidden { display: none; }
+        
+        .start-screen {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .start-screen input {
+            padding: 10px 20px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: 1px solid #555;
+            background: rgba(0,0,0,0.5);
+            color: #fff;
+            margin: 20px 0;
+        }
+        
+        .skills-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .skill-tag {
+            padding: 5px 10px;
+            background: rgba(255,215,0,0.2);
+            border: 1px solid #ffd700;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐉 龙裔：觉醒</h1>
+        
+        <!-- 开始界面 -->
+        <div id="start-screen" class="start-screen">
+            <p>欢迎来到卡塞尔学院。</p>
+            <p>在这个世界里，龙族从未灭绝，只是沉睡...</p>
+            <p>你是S级混血种候选人，注定要面对那些古老的存在。</p>
+            <br>
+            <input type="text" id="player-name" placeholder="输入你的名字" value="路明非">
+            <br>
+            <button onclick="startGame()">开始游戏</button>
+        </div>
+        
+        <!-- 游戏主界面 -->
+        <div id="game-screen" class="hidden">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="stat">
+                    <div class="stat-label">HP</div>
+                    <div class="stat-value hp" id="hp">100/100</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">MP</div>
+                    <div class="stat-value mp" id="mp">50/50</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">龙化值</div>
+                    <div class="stat-value dragon" id="dragon-text">0%</div>
+                </div>
+            </div>
+            
+            <div class="dragon-bar">
+                <div class="dragon-fill" id="dragon-bar" style="width: 0%"></div>
+            </div>
+            
+            <div class="skills-list" id="skills-list">
+                <span class="skill-tag">君焰</span>
+            </div>
+            
+            <!-- 故事区域 -->
+            <div class="story-box" id="story">
+                欢迎来到卡塞尔学院...
+            </div>
+            
+            <!-- BOSS信息（战斗时显示） -->
+            <div id="boss-info" class="boss-info hidden">
+                <div id="boss-name">BOSS</div>
+                <div class="boss-hp-bar">
+                    <div class="boss-hp-fill" id="boss-hp" style="width: 100%"></div>
+                </div>
+                <div id="boss-hp-text">100/100</div>
+            </div>
+            
+            <!-- 选择按钮 -->
+            <div class="choices" id="choices">
+                <!-- 动态生成 -->
+            </div>
+            
+            <!-- 战斗日志 -->
+            <div class="log" id="log"></div>
+        </div>
+        
+        <!-- 游戏结束 -->
+        <div id="game-over" class="game-over hidden">
+            <h2>💀 游戏结束</h2>
+            <p id="game-over-text">你变成了死侍...</p>
+            <button onclick="location.reload()">重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏数据
+        const gameData = {
+            player: {
+                name: '',
+                hp: 100,
+                maxHp: 100,
+                mp: 50,
+                maxMp: 50,
+                dragonization: 0,
+                skills: ['君焰'],
+                items: ['弗里嘉子弹x10'],
+                completedDungeons: []
+            },
+            currentDungeon: null,
+            inBattle: false,
+            boss: null
+        };
+
+        const skillsData = {
+            '君焰': { damage: 30, mp: 10, dragon: 5 },
+            '风王之瞳': { damage: 20, mp: 8, dragon: 3 },
+            '审判': { damage: 999, mp: 50, dragon: 20 }
+        };
+
+        // 开始游戏
+        function startGame() {
+            const name = document.getElementById('player-name').value || '路明非';
+            gameData.player.name = name;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            updateStatus();
+            showMainMenu();
+            log(`欢迎，${name}。你的血统认证已完成：S级`, 'special');
+        }
+
+        // 更新状态显示
+        function updateStatus() {
+            document.getElementById('hp').textContent = `${gameData.player.hp}/${gameData.player.maxHp}`;
+            document.getElementById('mp').textContent = `${gameData.player.mp}/${gameData.player.maxMp}`;
+            document.getElementById('dragon-text').textContent = `${gameData.player.dragonization}%`;
+            
+            const dragonBar = document.getElementById('dragon-bar');
+            dragonBar.style.width = `${gameData.player.dragonization}%`;
+            
+            if (gameData.player.dragonization >= 80) {
+                dragonBar.classList.add('warning');
+            } else {
+                dragonBar.classList.remove('warning');
+            }
+            
+            // 更新技能显示
+            const skillsList = document.getElementById('skills-list');
+            skillsList.innerHTML = gameData.player.skills.map(s => 
+                `<span class="skill-tag">${s}</span>`
+            ).join('');
+        }
+
+        // 显示主菜单
+        function showMainMenu() {
+            gameData.inBattle = false;
+            document.getElementById('boss-info').classList.add('hidden');
+            
+            setStory(`【卡塞尔学院】\n\n你站在学院的大厅里，前方是通往各个副本的传送门。\n已完成副本：${gameData.player.completedDungeons.length}/2`);
+            
+            const choices = [
+                { text: '🏛️ 副本：青铜城（入门）', action: () => enterDungeon('bronze'), disabled: false },
+                { text: '🚇 副本：北京地铁（需先通关青铜城）', action: () => enterDungeon('subway'), disabled: !gameData.player.completedDungeons.includes('bronze') },
+                { text: '🛏️ 休息恢复', action: rest },
+                { text: '💾 保存游戏', action: saveGame }
+            ];
+            
+            showChoices(choices);
+        }
+
+        // 进入副本
+        function enterDungeon(dungeon) {
+            if (dungeon === 'bronze') {
+                gameData.currentDungeon = 'bronze';
+                setStory(`【青铜城 - 三峡水下古城】\n\n你潜入三峡水下，那里有一座青铜铸就的古城...\n突然，龙文在你的脑海中回响。\n\n⚔️ 遭遇敌人：参孙（青铜与火之王的龙侍）`);
+                startBattle({ name: '参孙', hp: 80, maxHp: 80 });
+            } else if (dungeon === 'subway') {
+                gameData.currentDungeon = 'subway';
+                setStory(`【北京地铁 - 尼伯龙根】\n\n你走进北京地铁，却发现这里的时间永远停留在同一个夜晚...\n这是龙族的领域——尼伯龙根。\n\n🚇 地铁隧道分岔了...`);
+                showSubwayChoices();
+            }
+        }
+
+        // 北京地铁分支选择
+        function showSubwayChoices() {
+            const choices = [
+                { text: '← 向左走（有龙血的味道）', action: () => {
+                    setStory('你遇到了龙血浸染的炼金傀儡！');
+                    startBattle({ name: '炼金傀儡', hp: 60, maxHp: 60 });
+                }},
+                { text: '→ 向右走（听到女孩的歌声）', action: () => {
+                    setStory('夏弥在这里等待...\n"嗨，路明非的同伴。要一起走走吗？"\n\n夏弥加入了你的队伍！\n🎁 获得言灵：风王之瞳');
+                    if (!gameData.player.skills.includes('风王之瞳')) {
+                        gameData.player.skills.push('风王之瞳');
+                        updateStatus();
+                    }
+                    setTimeout(() => {
+                        setStory('芬里厄出现了！');
+                        startBattle({ name: '芬里厄（幼龙）', hp: 100, maxHp: 100 });
+                    }, 2000);
+                }},
+                { text: '↑ 向前走（直通向终点）', action: () => {
+                    setStory('死侍群涌了上来！');
+                    startBattle({ name: '死侍群', hp: 120, maxHp: 120 });
+                }}
+            ];
+            showChoices(choices);
+        }
+
+        // 开始战斗
+        function startBattle(boss) {
+            gameData.inBattle = true;
+            gameData.boss = boss;
+            
+            document.getElementById('boss-info').classList.remove('hidden');
+            document.getElementById('boss-name').textContent = boss.name;
+            updateBossHp();
+            
+            showBattleChoices();
+        }
+
+        // 更新BOSS血量
+        function updateBossHp() {
+            if (!gameData.boss) return;
+            const hpPercent = (gameData.boss.hp / gameData.boss.maxHp) * 100;
+            document.getElementById('boss-hp').style.width = `${hpPercent}%`;
+            document.getElementById('boss-hp-text').textContent = `${gameData.boss.hp}/${gameData.boss.maxHp}`;
+        }
+
+        // 显示战斗选项
+        function showBattleChoices() {
+            const choices = [
+                { text: '⚔️ 普通攻击', action: () => playerAttack('normal'), class: 'attack-btn' }
+            ];
+            
+            // 添加言灵按钮
+            gameData.player.skills.forEach(skill => {
+                const data = skillsData[skill];
+                if (data) {
+                    choices.push({
+                        text: `🔥 ${skill} (MP:${data.mp}, 龙化+${data.dragon}%)`,
+                        action: () => playerAttack('skill', skill),
+                        class: 'skill-btn',
+                        disabled: gameData.player.mp < data.mp
+                    });
+                }
+            });
+            
+            // 物品按钮
+            choices.push({
+                text: '🔫 弗里嘉子弹',
+                action: () => playerAttack('item'),
+                class: 'item-btn',
+                disabled: !gameData.player.items.some(i => i.includes('弗里嘉子弹'))
+            });
+            
+            showChoices(choices);
+        }
+
+        // 玩家攻击
+        function playerAttack(type, skillName) {
+            let damage = 0;
+            let message = '';
+            
+            if (type === 'normal') {
+                damage = randomRange(15, 25);
+                message = `普通攻击造成 ${damage} 点伤害`;
+            } else if (type === 'skill') {
+                const skill = skillsData[skillName];
+                gameData.player.mp -= skill.mp;
+                gameData.player.dragonization += skill.dragon;
+                damage = skill.damage + randomRange(-5, 5);
+                
+                // 龙化值超过50%伤害加成
+                if (gameData.player.dragonization > 50) {
+                    damage = Math.floor(damage * 1.5);
+                    log('⚠️ 龙血沸腾！伤害提升50%', 'special');
+                }
+                
+                // 龙化值超过80%可能失控
+                if (gameData.player.dragonization > 80 && Math.random() < 0.3) {
+                    log('🔥 你进入了临界血限！攻击不分敌我！', 'damage');
+                    gameData.player.hp -= 20;
+                }
+                
+                message = `言灵·${skillName}！造成 ${damage} 点伤害`;
+                
+                // 检查龙化值上限
+                if (gameData.player.dragonization >= 100) {
+                    gameOver('龙化值达到100%！你失去了人性，变成了死侍...');
+                    return;
+                }
+            } else if (type === 'item') {
+                damage = 50;
+                const idx = gameData.player.items.findIndex(i => i.includes('弗里嘉子弹'));
+                if (idx >= 0) {
+                    gameData.player.items.splice(idx, 1);
+                }
+                message = `弗里嘉子弹！造成 ${damage} 点伤害`;
+            }
+            
+            gameData.boss.hp -= damage;
+            log(message, 'damage');
+            updateStatus();
+            updateBossHp();
+            
+            if (gameData.boss.hp <= 0) {
+                winBattle();
+            } else {
+                setTimeout(bossTurn, 500);
+            }
+        }
+
+        // BOSS回合
+        function bossTurn() {
+            if (!gameData.inBattle || !gameData.boss) return;
+            
+            const damage = randomRange(10, 20);
+            gameData.player.hp -= damage;
+            log(`${gameData.boss.name} 的攻击！受到 ${damage} 点伤害`, 'damage');
+            updateStatus();
+            
+            if (gameData.player.hp <= 0) {
+                // 复活机制
+                gameData.player.hp = 50;
+                gameData.player.dragonization += 10;
+                log('💀 你阵亡了...路鸣泽在你耳边低语："不要死..."', 'special');
+                log('你复活了，但龙化值增加了10%', 'heal');
+                updateStatus();
+                gameData.inBattle = false;
+                document.getElementById('boss-info').classList.add('hidden');
+                showMainMenu();
+            } else {
+                showBattleChoices();
+            }
+        }
+
+        // 战斗胜利
+        function winBattle() {
+            gameData.inBattle = false;
+            document.getElementById('boss-info').classList.add('hidden');
+            
+            if (gameData.currentDungeon === 'bronze') {
+                log('✅ 击败参孙！获得：经验+100，龙侍之血x1', 'special');
+                gameData.player.items.push('龙侍之血x1');
+                
+                setStory(`参孙倒下了，他的眼睛望着水面上微弱的光...\n\n"哥哥..." 他最后喃喃道。\n\n🎉 副本【青铜城】通关！\n新副本已解锁：北京地铁`);
+                
+                if (!gameData.player.completedDungeons.includes('bronze')) {
+                    gameData.player.completedDungeons.push('bronze');
+                }
+            } else if (gameData.currentDungeon === 'subway') {
+                log('✅ 副本通关！获得：审判之血x1', 'special');
+                gameData.player.items.push('审判之血x1');
+                
+                if (!gameData.player.completedDungeons.includes('subway')) {
+                    gameData.player.completedDungeons.push('subway');
+                }
+                
+                if (gameData.player.skills.includes('风王之瞳')) {
+                    setStory(`夏弥倒在你的怀里...\n\n"我好像...喜欢上你了..."\n\n【好感度系统解锁】`);
+                }
+            }
+            
+            updateStatus();
+            showChoices([{ text: '返回主菜单', action: showMainMenu }]);
+        }
+
+        // 休息
+        function rest() {
+            gameData.player.hp = Math.min(gameData.player.maxHp, gameData.player.hp + 30);
+            gameData.player.mp = Math.min(gameData.player.maxMp, gameData.player.mp + 20);
+            gameData.player.dragonization = Math.max(0, gameData.player.dragonization - 10);
+            log('🛏️ 休息后状态恢复，龙化值降低', 'heal');
+            updateStatus();
+            showMainMenu();
+        }
+
+        // 保存游戏
+        function saveGame() {
+            const data = JSON.stringify(gameData.player);
+            localStorage.setItem('dragonHeirSave', data);
+            log('✅ 游戏已保存到浏览器', 'special');
+        }
+
+        // 游戏结束
+        function gameOver(reason) {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-over').classList.remove('hidden');
+            document.getElementById('game-over-text').textContent = reason;
+        }
+
+        // 工具函数
+        function setStory(text) {
+            document.getElementById('story').innerHTML = text.replace(/\n/g, '<br>');
+        }
+
+        function showChoices(choices) {
+            const container = document.getElementById('choices');
+            container.innerHTML = '';
+            
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.textContent = choice.text;
+                btn.className = choice.class || '';
+                btn.disabled = choice.disabled || false;
+                btn.onclick = choice.action;
+                container.appendChild(btn);
+            });
+        }
+
+        function log(message, type = '') {
+            const logContainer = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `> ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function randomRange(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+    </script>
+</body>
+</html>
